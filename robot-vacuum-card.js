@@ -1,7 +1,7 @@
 /* Robot Vacuum Card — animated robot vacuum with self-wash / auto-empty base for Home Assistant.
  * The robot rests on its dock, drives out and cleans with spinning side brushes, returns, then the base washes the mop,
  * empties the dust bin and dries. Styles: futuristic, industrial, sport, retro. `demo: true` loops the whole sequence. */
-const RVC_VERSION = "1.0.0";
+const RVC_VERSION = "1.0.2";
 (()=>{ if(!document.getElementById('hac-font-2')){ const l=document.createElement('link'); l.id='hac-font-2'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&family=Righteous&display=swap'; document.head.appendChild(l); } })();
 
 const RVC_T = {
@@ -91,7 +91,8 @@ const RVC_S = {
 };
 
 /* ---- small helpers ---- */
-const rvEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rvEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rvHas=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const rvNk=s=>s==null?'':String(s).toLowerCase().trim().replace(/[\s-]+/g,'_');
 const rvCap=s=>{ s=String(s==null?'':s).replace(/_/g,' '); return s.charAt(0).toUpperCase()+s.slice(1); };
 const rvName=s=>{ s=String(s||'').replace(/\s+/g,' ').trim(); const w=s.split(' '),h=w.length/2;
@@ -323,7 +324,7 @@ class RobotVacuumCard extends HTMLElement {
     let et=null;
     if(ph==='err'){ const e=g('error'),es=rvNk(e.s); et=e.a.description&&es!=='no_error'?e.a.description:e.s&&es!=='no_error'?rvCap(e.s):A.error&&!/^no.?error$/i.test(A.error)?String(A.error):T.err; }
     const cons=k=>{ const x=g(k); if(!x.has) return {has:0}; const n=x.n,u=x.u,pct=n!=null&&(!u||u==='%')?Math.max(0,Math.min(100,n)):null;
-      return {has:1,pct,txt:n==null?'—':pct!=null?Math.round(pct)+'%':Math.round(n)+' '+u}; };
+      return {has:1,pct,txt:n==null?'—':pct!=null?Math.round(pct)+'%':Math.round(n)+' '+rvEsc(u)}; };
     const tank=(k,d)=>{ const x=g(k); if(!x.has) return {has:0}; const t=rvNk(x.s);
       return {has:1,st:!t?null:/full/.test(t)?'full':/not_inst|missing|removed|absent/.test(t)?'miss':/low/.test(t)?'low':'ok'}; };
     const sid=this._id('suction'),sg=g('suction'); let suc={has:0};
@@ -365,7 +366,7 @@ class RobotVacuumCard extends HTMLElement {
   /* ---- view ---- */
   _render(){
     const h=this._h,c=this.c; if(!h||!c) return;
-    const T=this.T=RVC_T[c.lang]||RVC_T.it,st=RVC_S[c.style]?c.style:'futuristic',S=RVC_S[st],m=c.demo?this._demo():this._model(),ph=m.ph,r=this.shadowRoot,K=this._k;
+    const T=this.T=rvHas(RVC_T,c.lang)?RVC_T[c.lang]:RVC_T.it,st=rvHas(RVC_S,c.style)?c.style:'futuristic',S=RVC_S[st],m=c.demo?this._demo():this._model(),ph=m.ph,r=this.shadowRoot,K=this._k;
     m.mode=ph==='clean'?'pause':ph==='pause'?'resume':'start'; m.goOk=ph!=='un'; m.homeOk=!['un','dock','ret',...RV_ST].includes(ph); this._m=m;
     const ft=[m.mb,m.sb,m.fl,m.cw,m.dw,m.suc].map(x=>x.has?1:0).join('');
     const fk=[st,c.lang,m.name,!!m.cam,m.area.has,m.hasT,ft].join('|');
