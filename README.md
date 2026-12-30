@@ -70,10 +70,11 @@ Washing, emptying and drying come first: the robot is usually docked while the b
 
 ## Installation
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Robot Vacuum Card* and install it.
-If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/robot-vacuum-card` (type: Dashboard).
+The card is not in the default Marketplace / HACS catalog yet, so add it from its link:
 
-**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/robot-vacuum-card`, category **Dashboard**, then install *Robot Vacuum Card*.
+**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace → **Add from link**, paste `https://github.com/airox2001/robot-vacuum-card` (type: Dashboard), then install *Robot Vacuum Card*.
+
+**HACS (2026.10 and older):** HACS → ⋮ → **Custom repositories** → `https://github.com/airox2001/robot-vacuum-card`, category **Dashboard**, then install *Robot Vacuum Card*.
 
 **Manual:** copy `robot-vacuum-card.js` to `/config/www/` and add the resource `/local/robot-vacuum-card.js` (JavaScript module) in Settings → Dashboards → Resources.
 
@@ -183,7 +184,8 @@ lang: en
 ## Good to know
 
 - The buttons call `vacuum.start` (Start and Resume), `vacuum.pause` and `vacuum.return_to_base`.
-  The first tap only arms the button (*Tap again to confirm*); a second tap within 3 seconds sends the command.
+  The first tap only arms the button (*Tap again to confirm*) and stores the command it shows; a second tap within 3 seconds sends that command.
+  If the robot changes state in between, the confirmation is cancelled and nothing is sent.
 - *Return to dock* is greyed out when the robot is already docked or returning, or while the base is washing, emptying or drying.
   Both buttons are greyed out when the robot is unavailable.
 - Suction levels with a common name (`quiet`, `silent`, `gentle`, `standard`, `balanced`, `medium`, `strong`, `turbo`, `max`, `max_plus`)
@@ -191,10 +193,11 @@ lang: en
 - It was made with a robot that has a self-wash and auto-empty base, but it works with any `vacuum` entity.
   The parts the robot does not have are left out.
 - In a narrow column (less than about 500 px) the scene goes above the ring and the tiles. In a sections view the card takes the full width by default.
+- If the `vacuum` entity does not exist in Home Assistant (a typo, a renamed entity), the card says **Entity not found: <id>** (*Entità non trovata* in Italian) and recovers by itself when the entity appears.
 - There is no visual editor: options are set in YAML.
 - Works with [card-mod](https://github.com/thomasloven/lovelace-card-mod): your styles are kept when the card redraws.
 - It stops its animations when the system asks for reduced motion.
-- The fonts (Orbitron, Rajdhani and Righteous) come from Google Fonts. Without internet the card uses the system fonts.
+- The fonts (Orbitron, Rajdhani and Righteous) are embedded in the file: no request to Google Fonts or any other server (see *Fonts*).
 
 ---
 
@@ -214,8 +217,7 @@ futuristico, industriale, sport e retrò.
 - I pulsanti **Avvia / Pausa / Riprendi** e **Torna alla base**, con un secondo tocco di conferma, e il pulsante **Mappa** se c'è la telecamera della mappa
 - Con `demo: true` fa vedere tutto il ciclo in 28 secondi, anche senza robot
 
-**Installazione:** Impostazioni → Marketplace, cerca *Robot Vacuum Card* e installala.
-Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/robot-vacuum-card` (tipo: Dashboard).
+**Installazione:** la scheda non è ancora nel catalogo, quindi si aggiunge dal suo link: Impostazioni → Marketplace → **Add from link** (aggiungi da link) con `https://github.com/airox2001/robot-vacuum-card` (tipo: Dashboard), poi installa *Robot Vacuum Card*.
 Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:
@@ -233,6 +235,11 @@ Se i tuoi hanno altri nomi, scrivili con le stesse chiavi (`battery`, `progress`
 (per esempio `room: false` toglie la stanza, `map: false` il pulsante Mappa).
 Le scritte sono in italiano; con `lang: en` diventano in inglese.
 
+## Fonts
+
+The card works fully offline: it makes no request to Google Fonts or any other server.
+The Orbitron, Rajdhani and Righteous fonts (latin subset) are embedded in `robot-vacuum-card.js`. They are licensed under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
+
 ## License
 
-MIT
+MIT for the code ([LICENSE](LICENSE)), SIL Open Font License 1.1 for the fonts ([OFL.txt](OFL.txt)).
