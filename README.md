@@ -70,11 +70,10 @@ Washing, emptying and drying come first: the robot is usually docked while the b
 
 ## Installation
 
-The card is not in the default Marketplace / HACS catalog yet, so add it from its link:
+Search for **Robot Vacuum Card** in HACS / Marketplace and install it:
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace → **Add from link**, paste `https://github.com/airox2001/robot-vacuum-card` (type: Dashboard), then install *Robot Vacuum Card*.
-
-**HACS (2026.10 and older):** HACS → ⋮ → **Custom repositories** → `https://github.com/airox2001/robot-vacuum-card`, category **Dashboard**, then install *Robot Vacuum Card*.
+- **Home Assistant 2026.11 and newer:** Settings → Marketplace, search for *Robot Vacuum Card*, install it.
+- **HACS (Home Assistant 2026.10 and older):** HACS → search for *Robot Vacuum Card*, download it.
 
 **Manual:** copy `robot-vacuum-card.js` to `/config/www/` and add the resource `/local/robot-vacuum-card.js` (JavaScript module) in Settings → Dashboards → Resources.
 
@@ -112,7 +111,7 @@ Each option can be:
 
 | Option | Looked for | Attribute of the vacuum used instead | Shows |
 |---|---|---|---|
-| `battery` | `sensor.robot_battery_level` | `battery_level`, `battery` | Battery in %: on the ring when docked (or when there is no progress), otherwise in a tile, red below 20 % |
+| `battery` | `sensor.robot_battery_level`, then `sensor.robot_battery` (either one; only with unit `%`, or device class `battery` without a unit) | `battery_level`, `battery` | Battery in %: on the ring when docked (or when there is no progress), otherwise in a tile, red below 20 % |
 | `progress` | `sensor.robot_cleaning_progress` | `cleaning_progress` | % cleaned, on the ring while cleaning. Without it the ring shows the battery |
 | `room` | `sensor.robot_current_room` | none | The room under the phase |
 | `area` | `sensor.robot_cleaned_area` | `cleaned_area` | **Area** tile, in m² or the sensor's unit |
@@ -193,7 +192,7 @@ lang: en
 - It was made with a robot that has a self-wash and auto-empty base, but it works with any `vacuum` entity.
   The parts the robot does not have are left out.
 - In a narrow column (less than about 500 px) the scene goes above the ring and the tiles. In a sections view the card takes the full width by default.
-- If the `vacuum` entity does not exist in Home Assistant (a typo, a renamed entity), the card says **Entity not found: <id>** (*Entità non trovata* in Italian) and recovers by itself when the entity appears.
+- If the `vacuum` entity does not exist in Home Assistant (a typo, a renamed entity), the card says `Entity not found: <id>` (*Entità non trovata* in Italian) and recovers by itself when the entity appears.
 - There is no visual editor: options are set in YAML.
 - Works with [card-mod](https://github.com/thomasloven/lovelace-card-mod): your styles are kept when the card redraws.
 - It stops its animations when the system asks for reduced motion.
@@ -217,8 +216,8 @@ futuristico, industriale, sport e retrò.
 - I pulsanti **Avvia / Pausa / Riprendi** e **Torna alla base**, con un secondo tocco di conferma, e il pulsante **Mappa** se c'è la telecamera della mappa
 - Con `demo: true` fa vedere tutto il ciclo in 28 secondi, anche senza robot
 
-**Installazione:** la scheda non è ancora nel catalogo, quindi si aggiunge dal suo link: Impostazioni → Marketplace → **Add from link** (aggiungi da link) con `https://github.com/airox2001/robot-vacuum-card` (tipo: Dashboard), poi installa *Robot Vacuum Card*.
-Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
+**Installazione:** cerca **Robot Vacuum Card** in HACS / Marketplace e installala
+(Home Assistant 2026.11 e successivi: Impostazioni → Marketplace; Home Assistant 2026.10 e precedenti: HACS → cerca → scarica).
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:
 
@@ -229,7 +228,7 @@ name: Robot              # facoltativo
 style: futuristic        # futuristic, industrial, sport, retro
 ```
 
-La scheda trova da sola i sensori che si chiamano come il robot (per `vacuum.robot`: `sensor.robot_battery_level`,
+La scheda trova da sola i sensori che si chiamano come il robot (per `vacuum.robot`: `sensor.robot_battery_level` o `sensor.robot_battery`, tutti e due solo se con unità `%` oppure device class `battery` senza unità,
 `sensor.robot_cleaning_progress`, `select.robot_suction_level`, `camera.robot_map` e gli altri della tabella più sopra).
 Se i tuoi hanno altri nomi, scrivili con le stesse chiavi (`battery`, `progress`, `room`…); con `false` la scheda non cerca quel sensore
 (per esempio `room: false` toglie la stanza, `map: false` il pulsante Mappa).

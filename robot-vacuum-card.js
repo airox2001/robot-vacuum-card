@@ -1,7 +1,7 @@
 /* Robot Vacuum Card — animated robot vacuum with self-wash / auto-empty base for Home Assistant.
  * The robot rests on its dock, drives out and cleans with spinning side brushes, returns, then the base washes the mop,
  * empties the dust bin and dries. Styles: futuristic, industrial, sport, retro. `demo: true` loops the whole sequence. */
-const RVC_VERSION = "1.0.3";
+const RVC_VERSION = "1.0.4";
 // Fonts embedded in the file (no network request): Orbitron (variable, 400-900), Rajdhani 500/700 and Righteous 400, latin subset, woff2 as served by Google Fonts.
 // Orbitron: Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), Reserved Font Name "Orbitron".
 // Rajdhani: Copyright (c) 2014, Indian Type Foundry. Righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI), Reserved Font Name "Righteous".
@@ -28,11 +28,13 @@ const RVC_T = {
     lv:{quiet:'Quiet',silent:'Silent',gentle:'Gentle',standard:'Standard',balanced:'Balanced',medium:'Medium',strong:'Strong',turbo:'Turbo',max:'Max',max_plus:'Max+'},
     rooms:['Living room','Kitchen','Hallway','Bedroom']}
 };
-/* Optional sensors: config key -> auto-detected id ('%' = the vacuum's object id), and vacuum attributes used as fallback */
-const RVC_E = {battery:'sensor.%_battery_level',progress:'sensor.%_cleaning_progress',room:'sensor.%_current_room',area:'sensor.%_cleaned_area',time:'sensor.%_cleaning_time',
+/* Optional sensors: config key -> auto-detected id(s) ('%' = the vacuum's object id), and vacuum attributes used as fallback */
+const RVC_E = {battery:['sensor.%_battery_level','sensor.%_battery'],progress:'sensor.%_cleaning_progress',room:'sensor.%_current_room',area:'sensor.%_cleaned_area',time:'sensor.%_cleaning_time',
   main_brush:'sensor.%_main_brush_left',side_brush:'sensor.%_side_brush_left',filter:'sensor.%_filter_left',clean_water:'sensor.%_clean_water_tank_status',
   dirty_water:'sensor.%_dirty_water_tank_status',wash_base:'sensor.%_self_wash_base_status',auto_empty:'sensor.%_auto_empty_status',count:'sensor.%_cleaning_count',
   suction:'select.%_suction_level',error:'sensor.%_error',map:'camera.%_map'};
+/* Auto-detected entities must also fit by unit / device_class, not only by id (battery: % or device_class battery, never volts) */
+const RVC_OK = {battery:a=>{ const u=a.unit_of_measurement; return u==='%'||(a.device_class==='battery'&&(u==null||u==='')); }};
 const RVC_A = {battery:['battery_level','battery'],progress:['cleaning_progress'],area:['cleaned_area'],time:['cleaning_time'],main_brush:['main_brush_left'],
   side_brush:['side_brush_left'],filter:['filter_left'],clean_water:['clean_water_tank_status'],dirty_water:['dirty_water_tank_status'],auto_empty:['auto_empty_status'],count:['cleaning_count']};
 
@@ -310,7 +312,7 @@ class RobotVacuumCard extends HTMLElement {
 
   /* ---- readings ---- */
   _id(k){ const v=this.c[k]; if(v===false||v==='none'||v==='') return null; if(typeof v==='string') return v;
-    const id=RVC_E[k].replace('%',this._p); return this._h&&this._h.states[id]?id:null; }
+    const ok=RVC_OK[k]; for(const p of [].concat(RVC_E[k])){ const id=p.replace('%',this._p),st=this._h&&this._h.states[id]; if(st&&(!ok||ok(st.attributes||{}))) return id; } return null; }
   _get(k,A){ const id=this._id(k);
     if(id){ const st=this._h.states[id],s=st&&st.state; if(s==null||s==='unavailable'||s==='unknown') return {has:1,id,a:(st&&st.attributes)||{}};
       const n=parseFloat(s); return {has:1,id,s:String(s),n:isNaN(n)?null:n,u:(st.attributes||{}).unit_of_measurement,a:st.attributes||{}}; }
